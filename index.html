@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Colombia 2047 – La República del Amanecer</title>
+  <meta name="description" content="Una historia de ciencia ficción donde Colombia vive en paz. Novela digital interactiva."/>
+  <meta name="theme-color" content="#0a1f0e"/>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icons/icon-192.png"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Colombia 2047"/>
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Colombia 2047 – La República del Amanecer"/>
+  <meta property="og:description" content="Ciencia ficción: Colombia en paz. Una historia que te hará soñar."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:image" content="icons/icon-512.png"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --verde-selva: #0a1f0e;
+      --verde-profundo: #112d14;
+      --verde-musgo: #1e4a24;
+      --verde-vivo: #2d7a36;
+      --verde-claro: #4caf50;
+      --dorado: #c9a84c;
+      --dorado-claro: #e8c96a;
+      --crema: #f5ecd7;
+      --crema-oscuro: #e8d9b8;
+      --blanco-selva: #faf7f0;
+      --rojo-amapola: #c0392b;
+      --azul-cielo: #1a6b8a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--verde-selva);
+      color: var(--crema);
+      font-family: 'Crimson Pro', Georgia, serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── PARTICLES BG ── */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0;
+      animation: float-up linear infinite;
+    }
+    @keyframes float-up {
+      0%   { opacity: 0; transform: translateY(0) scale(0.5); }
+      10%  { opacity: 0.6; }
+      90%  { opacity: 0.3; }
+      100% { opacity: 0; transform: translateY(-100vh) scale(1.2); }
+    }
+
+    /* ── SPLASH ── */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: var(--verde-selva);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    #splash.hidden {
+      opacity: 0;
+      transform: scale(1.05);
+      pointer-events: none;
+    }
+    .splash-emoji {
+      font-size: 5rem;
+      animation: pulse-glow 2s ease-in-out infinite;
+      margin-bottom: 1.5rem;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { filter: drop-shadow(0 0 10px rgba(201,168,76,0.5)); transform: scale(1); }
+      50%       { filter: drop-shadow(0 0 30px rgba(201,168,76,0.9)); transform: scale(1.1); }
+    }
+    .splash-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--dorado);
+      text-align: center;
+      letter-spacing: 2px;
+      line-height: 1.2;
+    }
+    .splash-sub {
+      font-size: 1rem;
+      color: var(--crema-oscuro);
+      margin-top: 0.5rem;
+      font-style: italic;
+      letter-spacing: 1px;
+    }
+    .splash-bar {
+      width: 200px;
+      height: 3px;
+      background: var(--verde-musgo);
+      border-radius: 2px;
+      margin-top: 2rem;
+      overflow: hidden;
+    }
+    .splash-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--dorado), var(--verde-claro));
+      border-radius: 2px;
+      animation: loading 2.5s ease forwards;
+      width: 0%;
+    }
+    @keyframes loading { to { width: 100%; } }
+
+    /* ── APP CONTAINER ── */
+    #app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+    }
+
+    /* ── COVER ── */
+    #cover {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(45,122,54,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(201,168,76,0.08) 0%, transparent 50%),
+        var(--verde-selva);
+    }
+    .cover-year {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--verde-claro);
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fade-in 1s ease 0.3s forwards;
+    }
+    .cover-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--crema);
+      margin-bottom: 0.5rem;
+      opacity: 0;
+      animation: slide-up 1s ease 0.5s forwards;
+    }
+    .cover-title span { color: var(--dorado); }
+    .cover-subtitle {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.1rem, 3vw, 1.6rem);
+      font-style: italic;
+      color: var(--dorado-claro);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fade-in 1s ease 0.8s forwards;
+    }
+    .cover-line {
+      width: 80px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--dorado), transparent);
+      margin: 1.5rem auto;
+      opacity: 0;
+      animation: fade-in 1s ease 1s forwards;
+    }
+    .cover-intro {
+      max-width: 500px;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--crema-oscuro);
+      font-style: italic;
+      opacity: 0;
+      animation: fade-in 1s ease 1.2s forwards;
+      margin-bottom: 2.5rem;
+    }
+    .btn-start {
+      background: linear-gradient(135deg, var(--dorado), var(--verde-claro));
+      color: var(--verde-selva);
+      border: none;
+      padding: 1rem 2.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      border-radius: 2px;
+      cursor: pointer;
+      opacity: 0;
+      animation: fade-in 1s ease 1.5s forwards;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(201,168,76,0.4);
+    }
+
+    /* ── NAV ── */
+    #nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(10,31,14,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+      padding: 0.8rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transform: translateY(-100%);
+      transition: transform 0.4s ease;
+    }
+    #nav.visible { transform: translateY(0); }
+    .nav-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--dorado);
+      font-weight: 700;
+    }
+    .nav-chapters {
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+    .nav-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--verde-claro);
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+    }
+    .nav-dot.active { background: var(--dorado); border-color: var(--dorado); }
+    .nav-dot.read { background: var(--verde-claro); }
+
+    /* ── READER ── */
+    #reader {
+      display: none;
+      padding: 0 0 6rem;
+    }
+
+    /* ── CHAPTER ── */
+    .chapter {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 5rem 1.5rem 3rem;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+    }
+    .chapter.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .chapter-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 5px;
+      color: var(--verde-claro);
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+    .chapter-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      font-weight: 700;
+      color: var(--dorado);
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+    .chapter-icon {
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+    .chapter-body {
+      font-size: clamp(1rem, 2.5vw, 1.15rem);
+      line-height: 1.9;
+      color: var(--crema);
+    }
+    .chapter-body p { margin-bottom: 1.4rem; }
+    .chapter-body em {
+      color: var(--dorado-claro);
+      font-style: italic;
+    }
+    .chapter-body strong {
+      color: var(--crema);
+      font-weight: 600;
+    }
+    .chapter-body .highlight {
+      background: rgba(201,168,76,0.12);
+      border-left: 3px solid var(--dorado);
+      padding: 1rem 1.2rem;
+      margin: 1.5rem 0;
+      font-style: italic;
+      border-radius: 0 4px 4px 0;
+    }
+    .chapter-body .dialogue {
+      color: var(--dorado-claro);
+      font-style: italic;
+    }
+
+    /* ── EPÍLOGO ESPECIAL ── */
+    .epilog-card {
+      background: linear-gradient(135deg, rgba(45,122,54,0.15), rgba(201,168,76,0.08));
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 8px;
+      padding: 2rem;
+      margin: 2rem 0;
+      text-align: center;
+    }
+    .epilog-card .big-quote {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-style: italic;
+      color: var(--dorado);
+      line-height: 1.6;
+    }
+
+    /* ── FIN CARD ── */
+    #fin {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem 6rem;
+      text-align: center;
+    }
+    .fin-emoji { font-size: 3rem; margin-bottom: 1rem; }
+    .fin-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--dorado);
+      margin-bottom: 1rem;
+    }
+    .fin-text {
+      font-size: 1.1rem;
+      color: var(--crema-oscuro);
+      line-height: 1.8;
+      font-style: italic;
+      margin-bottom: 2rem;
+    }
+    .share-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-share {
+      padding: 0.8rem 1.5rem;
+      border: 1.5px solid;
+      border-radius: 2px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+    }
+    .btn-whatsapp { border-color: #25d366; color: #25d366; }
+    .btn-whatsapp:hover { background: #25d366; color: var(--verde-selva); }
+    .btn-restart { border-color: var(--dorado); color: var(--dorado); }
+    .btn-restart:hover { background: var(--dorado); color: var(--verde-selva); }
+
+    /* ── PROGRESS BAR ── */
+    #progress-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: rgba(255,255,255,0.05);
+      z-index: 200;
+    }
+    #progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--verde-claro), var(--dorado));
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    /* ── INSTALL BANNER ── */
+    #install-banner {
+      position: fixed;
+      bottom: 1rem; left: 1rem; right: 1rem;
+      background: rgba(17,45,20,0.97);
+      border: 1px solid rgba(201,168,76,0.4);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      display: none;
+      align-items: center;
+      gap: 1rem;
+      z-index: 300;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+    .banner-text { flex: 1; font-size: 0.9rem; color: var(--crema); }
+    .banner-text strong { color: var(--dorado); }
+    .btn-install {
+      background: var(--dorado);
+      color: var(--verde-selva);
+      border: none;
+      padding: 0.6rem 1.2rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-dismiss {
+      background: transparent;
+      border: none;
+      color: var(--crema-oscuro);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0.2rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: rgba(201,168,76,0.4);
+      letter-spacing: 1px;
+      border-top: 1px solid rgba(201,168,76,0.1);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slide-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--verde-selva); }
+    ::-webkit-scrollbar-thumb { background: var(--verde-musgo); border-radius: 2px; }
+
+    @media (max-width: 480px) {
+      .cover-title { font-size: 2.2rem; }
+      .chapter { padding: 4rem 1.2rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- PARTICLES -->
+<div id="particles"></div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-emoji">🌿</div>
+  <div class="splash-title">COLOMBIA<br/>2047</div>
+  <div class="splash-sub">La República del Amanecer</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress-bar"><div id="progress-fill"></div></div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- COVER -->
+  <section id="cover">
+    <div class="cover-year">🇨🇴 &nbsp; Ciencia Ficción Colombiana &nbsp; 🇨🇴</div>
+    <h1 class="cover-title">COLOMBIA<br/><span>2047</span></h1>
+    <div class="cover-subtitle">La República del Amanecer</div>
+    <div class="cover-line"></div>
+    <p class="cover-intro">
+      Una historia donde los sueños le ganaron al miedo.<br/>
+      Donde la selva recuperó su silencio.<br/>
+      Donde Colombia finalmente amaneció.
+    </p>
+    <button class="btn-start" onclick="startReading()">✦ &nbsp; Comenzar Lectura &nbsp; ✦</button>
+  </section>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <div class="nav-brand">Col. 2047</div>
+    <div class="nav-chapters" id="nav-dots"></div>
+  </nav>
+
+  <!-- READER -->
+  <div id="reader">
+
+    <!-- CAP 1 -->
+    <article class="chapter" id="cap-1">
+      <div class="chapter-num">Capítulo 01</div>
+      <h2 class="chapter-title">El Último Combatiente</h2>
+      <span class="chapter-icon">🌳</span>
+      <div class="chapter-body">
+        <p>La selva del Caquetá olía diferente en 2031.</p>
+        <p>No era el olor a pólvora y miedo que Rodrigo Patiño había conocido desde los 14 años. Era simplemente... selva. Verde. Viva. <strong>Sin emboscadas.</strong></p>
+        <p>Rodrigo tenía 52 años y era el último comandante activo del último frente disidente. Llevaba tres semanas solo. Sus hombres habían ido desapareciendo uno a uno — no muertos en combate, sino algo peor para él:</p>
+        <div class="highlight">Se habían ido a vivir.</div>
+        <p>El gobierno había hecho algo que nadie esperaba.</p>
+        <p>No mandó helicópteros. No mandó bombas.</p>
+        <p><em>Mandó internet.</em></p>
+      </div>
+    </article>
+
+    <!-- CAP 2 -->
+    <article class="chapter" id="cap-2">
+      <div class="chapter-num">Capítulo 02</div>
+      <h2 class="chapter-title">La Red Verde</h2>
+      <span class="chapter-icon">📡</span>
+      <div class="chapter-body">
+        <p>En 2028, Colombia lanzó el proyecto más ambicioso de su historia: <strong>fibra óptica satelital a cada vereda del país.</strong> Financiado con un impuesto del 3% a las multinacionales mineras y un acuerdo histórico con la Unión Europea.</p>
+        <p>De repente, el hijo del campesino cocalero del Putumayo podía estudiar ingeniería desde su casa.</p>
+        <p>De repente, la señora del Chocó podía vender su chocolate artesanal directamente a compradores en Tokio.</p>
+        <p>De repente, un joven de 16 años en Tumaco tenía más opciones que el reclutador armado que tocaba su puerta.</p>
+        <div class="highlight">
+          La coca no desapareció de un día para otro.<br/>
+          Pero ya no era la única opción.
+        </div>
+      </div>
+    </article>
+
+    <!-- CAP 3 -->
+    <article class="chapter" id="cap-3">
+      <div class="chapter-num">Capítulo 03</div>
+      <h2 class="chapter-title">Caucasia, Capital Cultural del Bajo Cauca</h2>
+      <span class="chapter-icon">🏙️</span>
+      <div class="chapter-body">
+        <p>Harold Marín salió al balcón de su oficina en el centro de Caucasia y miró la calle.</p>
+        <p>No lo podía creer todavía — y ya llevaba años mirándolo.</p>
+        <p>La antigua zona roja donde operaban bandas ahora era el <strong>Corredor Cultural del Río Cauca</strong> — murales enormes pintados por artistas de todo el país, restaurantes con cocina de fusión antioqueña, y una feria tecnológica mensual donde emprendedores de toda la región mostraban sus apps y productos digitales.</p>
+        <p>Su empresa, <strong>Vibras Positivas HM</strong>, tenía ahora 40 empleados. Había empezado solo, con un computador y mucha terquedad. Ahora exportaba software a Venezuela, Ecuador y Panamá.</p>
+        <div class="highlight">
+          <em>"Caucasia siempre tuvo talento,"</em> pensó.<br/>
+          <em>"Solo necesitaba paz para demostrarlo."</em>
+        </div>
+      </div>
+    </article>
+
+    <!-- CAP 4 -->
+    <article class="chapter" id="cap-4">
+      <div class="chapter-num">Capítulo 04</div>
+      <h2 class="chapter-title">El Chef y la Diplomacia Gastronómica</h2>
+      <span class="chapter-icon">👨‍🍳</span>
+      <div class="chapter-body">
+        <p>El Chef Mauricio Marín había ganado el premio <strong>Mejor Cocina de Fusión Latinoamericana 2044</strong> en Ciudad de México.</p>
+        <p>Su propuesta era simple y revolucionaria: cocina que contaba la historia del conflicto y la reconciliación a través de los sabores.</p>
+        <p>Su plato más famoso se llamaba <strong>"El Desarme"</strong> — una preparación donde ingredientes de regiones históricamente enfrentadas se cocinaban juntos:</p>
+        <div class="highlight">
+          Ají del Caquetá · Plátano del Urabá<br/>
+          Maíz del Cauca · Chocolate del Chocó
+        </div>
+        <p>Los comensales lloraban. Siempre.</p>
+        <p><em>"La comida hace lo que la política no pudo,"</em> decía Mauricio en las entrevistas. <em>"Une sin pedir nada a cambio."</em></p>
+      </div>
+    </article>
+
+    <!-- CAP 5 -->
+    <article class="chapter" id="cap-5">
+      <div class="chapter-num">Capítulo 05</div>
+      <h2 class="chapter-title">Alaia y la Generación Sin Memoria de Guerra</h2>
+      <span class="chapter-icon">👧</span>
+      <div class="chapter-body">
+        <p>La niña Alaia tenía 8 años en 2047.</p>
+        <p>Estudiaba en una escuela donde la historia del conflicto colombiano se enseñaba como se enseña la Segunda Guerra Mundial en Europa — algo terrible que pasó, que no debe repetirse, que hay que recordar con respeto.</p>
+        <p>Para ella, la guerrilla era un capítulo del libro de historia.</p>
+        <p>Un día le preguntó a su abuelo Harold:</p>
+        <div class="highlight">
+          <p class="dialogue">— Abuelo, ¿de verdad hubo un tiempo en que no podías ir a ciertas partes de Colombia?</p>
+          <p>Harold sonrió. Se le aguaron los ojos.</p>
+          <p class="dialogue">— Sí, mi amor. Pero eso ya pasó.</p>
+          <p class="dialogue">— ¿Y cómo se arregló?</p>
+          <p>Harold pensó un momento.</p>
+          <p class="dialogue">— Con tecnología. Con educación. Con gente terca que no se rindió. Y con mucho, mucho tiempo.</p>
+        </div>
+        <p>Alaia asintió seria, como asienten los niños cuando no entienden del todo pero sienten que algo es importante.</p>
+        <p>Luego preguntó:</p>
+        <div class="highlight">
+          <p class="dialogue">— ¿Y Marleny todavía hace arroz de leche?</p>
+          <p><em>— Todos los domingos, mi vida. Todos los domingos.</em></p>
+        </div>
+      </div>
+    </article>
+
+    <!-- EPÍLOGO -->
+    <article class="chapter" id="cap-6">
+      <div class="chapter-num">Epílogo</div>
+      <h2 class="chapter-title">Rodrigo Patiño — 2031</h2>
+      <span class="chapter-icon">🌄</span>
+      <div class="chapter-body">
+        <p>Rodrigo salió de la selva un martes por la mañana.</p>
+        <p>No había nadie esperándolo con cámaras ni discursos. Solo un funcionario joven con una carpeta y una expresión tranquila.</p>
+        <div class="highlight">
+          <p class="dialogue">— ¿Viene a entregarse? — preguntó el funcionario.</p>
+          <p class="dialogue">— Vengo a vivir — respondió Rodrigo.</p>
+        </div>
+        <p>Le dieron una parcela en el Huila, un subsidio para tres años, y acceso a un programa de formación técnica.</p>
+        <p>Hoy, a sus 63 años, Rodrigo Patiño tiene una finca de cacao orgánico certificado que exporta a Bélgica.</p>
+        <p>No habla mucho de su pasado.</p>
+        <p>Pero cada diciembre, cuando llega la cosecha, abre una botella de aguardiente, mira sus árboles, y piensa:</p>
+        <div class="epilog-card">
+          <div class="big-quote">"Debí haber hecho esto antes."</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- FIN -->
+    <div id="fin">
+      <div class="fin-emoji">🌿</div>
+      <div class="fin-title">Fin</div>
+      <p class="fin-text">
+        Este es el sueño que Colombia merece.<br/>
+        No es fantasía — es una posibilidad.<br/>
+        Solo necesitamos la terquedad de creer.
+      </p>
+      <div class="share-btns">
+        <button class="btn-share btn-whatsapp" onclick="shareWhatsApp()">📲 Compartir</button>
+        <button class="btn-share btn-restart" onclick="restartStory()">↺ Releer</button>
+      </div>
+    </div>
+
+    <footer>
+      Desarrollada por Vibras Positivas HM — Derechos de Autor Reservados
+    </footer>
+
+  </div><!-- /reader -->
+</div><!-- /app -->
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  <div class="banner-text">
+    <strong>📲 Instalar app</strong><br/>
+    <span style="font-size:0.8rem;color:var(--crema-oscuro)">Lee sin internet, siempre disponible</span>
+  </div>
+  <button class="btn-install" onclick="installApp()">INSTALAR</button>
+  <button class="btn-dismiss" onclick="dismissBanner()">✕</button>
+</div>
+
+<script>
+  // ── PARTICLES ──
+  const pc = document.getElementById('particles');
+  const colors = ['#2d7a36','#c9a84c','#4caf50','#1e4a24','#e8c96a'];
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 4 + 2;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      bottom:${Math.random()*20}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${Math.random()*15+10}s;
+      animation-delay:${Math.random()*10}s;
+    `;
+    pc.appendChild(p);
+  }
+
+  // ── SPLASH ──
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hidden');
+  }, 2800);
+
+  // ── CHAPTERS DATA ──
+  const chapters = ['cap-1','cap-2','cap-3','cap-4','cap-5','cap-6'];
+  const readChapters = new Set();
+
+  // ── START READING ──
+  function startReading() {
+    document.getElementById('cover').style.display = 'none';
+    document.getElementById('reader').style.display = 'block';
+    document.getElementById('nav').classList.add('visible');
+    buildNavDots();
+    setTimeout(observeChapters, 100);
+    window.scrollTo({ top: 0 });
+  }
+
+  // ── NAV DOTS ──
+  function buildNavDots() {
+    const container = document.getElementById('nav-dots');
+    chapters.forEach((id, i) => {
+      const dot = document.createElement('div');
+      dot.className = 'nav-dot';
+      dot.id = 'dot-' + id;
+      dot.title = 'Capítulo ' + (i + 1);
+      dot.onclick = () => {
+        document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      container.appendChild(dot);
+    });
+  }
+
+  function updateDot(id) {
+    const dot = document.getElementById('dot-' + id);
+    if (!dot) return;
+    dot.classList.remove('active');
+    readChapters.add(id);
+    dot.classList.add('read');
+  }
+
+  function setActiveDot(id) {
+    document.querySelectorAll('.nav-dot').forEach(d => d.classList.remove('active'));
+    const dot = document.getElementById('dot-' + id);
+    if (dot && !readChapters.has(id)) dot.classList.add('active');
+  }
+
+  // ── INTERSECTION OBSERVER ──
+  function observeChapters() {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          setActiveDot(entry.target.id);
+        } else if (entry.boundingClientRect.top < 0) {
+          updateDot(entry.target.id);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    chapters.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  }
+
+  // ── PROGRESS ──
+  window.addEventListener('scroll', () => {
+    const total = document.body.scrollHeight - window.innerHeight;
+    const pct = total > 0 ? (window.scrollY / total) * 100 : 0;
+    document.getElementById('progress-fill').style.width = pct + '%';
+  });
+
+  // ── SHARE ──
+  function shareWhatsApp() {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent('🌿 *Colombia 2047 – La República del Amanecer*\n\nUna historia de ciencia ficción donde Colombia vive en paz. ¡Léela!\n\n');
+    window.open(`https://wa.me/?text=${text}${url}`, '_blank');
+  }
+
+  function restartStory() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── PWA INSTALL ──
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    setTimeout(() => {
+      document.getElementById('install-banner').style.display = 'flex';
+    }, 5000);
+  });
+
+  function installApp() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => {
+        deferredPrompt = null;
+        dismissBanner();
+      });
+    }
+  }
+
+  function dismissBanner() {
+    document.getElementById('install-banner').style.display = 'none';
+  }
+
+  // ── SERVICE WORKER ──
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
